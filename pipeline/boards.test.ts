@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { posix } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { candidates } from './boards.ts';
 import { BOARD } from './kicad/fixture.ts';
@@ -45,6 +46,22 @@ describe('board revisions', () => {
 		expect(found[0].date).toBe('2026-09-10T08:00:00Z');
 		expect(new Set(found.map((c) => c.id)).size).toBe(3);
 		for (const c of found) expect(c.id).toMatch(/^[0-9a-f]{7}$/);
+	});
+
+	it('run on under the new name when upstream renames the board', () => {
+		const renamed = 'brain/pcb/brain.kicad_pcb';
+		git('checkout', '-q', '-b', 'renamed');
+		git('mv', 'seed', 'brain');
+		git('mv', posix.join(posix.dirname(renamed), posix.basename(FILE)), renamed);
+		commit('rename', {}, '2026-09-17T08:00:00Z');
+		commit('move L6 again', { [renamed]: board(BOARD).replace('(at 40 30)', '(at 42 30)') }, '2026-09-18T08:00:00Z');
+		git('checkout', '-q', 'muscle');
+		const found = candidates(git, sha['move L6 again'], { file: renamed, was: [FILE] });
+		// The rename alone changes nothing in 3D.
+		expect(found.map((c) => [c.subject, c.file])).toEqual([
+			['first board', FILE], ['move L6', FILE], ['new U13 model', FILE], ['move L6 again', renamed]
+		]);
+		expect(found.slice(0, 3).map((c) => c.id)).toEqual(candidates(git, sha.docs, { file: FILE }).map((c) => c.id));
 	});
 
 	it('keep their ids when history is rewritten', () => {

@@ -17,7 +17,7 @@
 import { execFileSync } from 'node:child_process';
 import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { posix } from 'node:path';
-import { buildBoard, type BoardConfig, type Kicad } from './boards.ts';
+import { boardFiles, buildBoard, type BoardConfig, type Kicad } from './boards.ts';
 import boardConfigs from './boards.json' with { type: 'json' };
 import { converted, conversionId, pruneConversions, type Conversion } from './conversions.ts';
 import { followHistory, resolveFinishes, type ModelConfig } from './finishes.ts';
@@ -76,10 +76,14 @@ function place(path: string, pin: Blob): Blob {
 }
 const filesOf = (made: Conversion) => ({ glb: place(made.glb, made.summary.glb), measure: place(made.measure, made.summary.measure) });
 
-/** The part a board takes the place of in this version: the sub-assembly around its KiCad board bodies, else the part boards.json names. */
+/**
+ * The part a board takes the place of in this version: the sub-assembly around its KiCad board bodies, under any name the
+ * board file has had (the models keep the one they were drawn with), else the part boards.json names.
+ */
 function slotOf(made: Conversion, board: BoardConfig) {
 	const parts = partsOf(gltfJson(readFileSync(made.glb)));
-	const found = findSlot(parts, posix.basename(board.file, '.kicad_pcb')) ?? (board.slot ? findPart(parts, board.slot.part) : null);
+	const names = boardFiles(board).map((file) => posix.basename(file, '.kicad_pcb'));
+	const found = names.map((name) => findSlot(parts, name)).find(Boolean) ?? (board.slot ? findPart(parts, board.slot.part) : null);
 	return found ? { id: found.id } : null;
 }
 

@@ -2,7 +2,8 @@
 	"seed": {
 		"repo": "seedhammer/hardware",
 		"ref": "muscle",
-		"file": "seed/pcb/seed.kicad_pcb",
+		"file": "brain/pcb/brain.kicad_pcb",
+		"was": ["seed/pcb/seed.kicad_pcb"],
 		"slot": { "part": "PCB_back" },
 		"fixups": {
 			"scale": {

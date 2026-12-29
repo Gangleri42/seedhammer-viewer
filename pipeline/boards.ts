@@ -26,6 +26,8 @@ export type BoardConfig = {
 	repo: string;
 	ref: string;
 	file: string;
+	/** Where the file was before upstream renamed it, newest first. */
+	was?: string[];
 	/** The board's finishes, for every revision alike. */
 	materials?: Finish[];
 	fixups?: Fixups;
@@ -48,7 +50,7 @@ const NAMING = readFileSync(new URL('./kicad/tree.ts', import.meta.url), 'utf8')
 /** A fixed file time keeps a zip byte-identical across builds. */
 const EPOCH = '1980-01-01';
 
-export type Candidate = { sha: string; date: string; subject: string; id: string; text: string };
+export type Candidate = { sha: string; date: string; subject: string; id: string; file: string; text: string };
 
 /** The catalogue's limits for a note: one line of at most 300 characters, at most 8 of them. */
 const NOTE_LENGTH = 300;
@@ -100,20 +102,21 @@ function resolve(git: (...args: string[]) => string, ref: string) {
 	throw new Error(`no branch ${ref} in the board repository`);
 }
 
+/** Every path the board file has had, today's first. */
+export const boardFiles = (config: Pick<BoardConfig, 'file' | 'was'>) => [config.file, ...(config.was ?? [])];
+
 /** Every commit whose 3D inputs differ from the commit before, oldest first. Each is exported once and cached. */
-export function candidates(git: (...args: string[]) => string, head: string, config: Pick<BoardConfig, 'file'>): Candidate[] {
-	const boardDir = posix.dirname(config.file);
-	const log = git('log', '--reverse', '--format=%H%x09%ct%x09%s', head, '--', boardDir, 'lib');
+export function candidates(git: (...args: string[]) => string, head: string, config: Pick<BoardConfig, 'file' | 'was'>): Candidate[] {
+	const files = boardFiles(config);
+	const log = git('log', '--reverse', '--format=%H%x09%ct%x09%s', head, '--', ...files.map((file) => posix.dirname(file)), 'lib');
 	const found: Candidate[] = [];
 	let previous = '';
 	for (const line of log.split('\n').filter(Boolean)) {
 		const [sha, time, ...subject] = line.split('\t');
-		let text: string;
-		try {
-			text = git('show', `${sha}:${config.file}`);
-		} catch {
-			continue; // the board does not exist at this commit (git's complaint stays out of the log)
-		}
+		const there = git('ls-tree', '--name-only', sha, '--', ...files).split('\n');
+		const file = files.find((path) => there.includes(path));
+		if (!file) continue; // the board does not exist at this commit
+		const text = git('show', `${sha}:${file}`);
 		const blobs = new Map(git('ls-tree', sha, 'lib/').split('\n').filter(Boolean).map((l) => {
 			const [meta, path] = l.split('\t');
 			return [path.slice(4), meta.split(' ')[2]] as const;
@@ -126,7 +129,7 @@ export function candidates(git: (...args: string[]) => string, head: string, con
 		}
 		if (id === previous) continue;
 		previous = id;
-		found.push({ sha, date: new Date(Number(time) * 1000).toISOString().replace('.000', ''), subject: subject.join('\t'), id, text });
+		found.push({ sha, date: new Date(Number(time) * 1000).toISOString().replace('.000', ''), subject: subject.join('\t'), id, file, text });
 	}
 	return found;
 }
@@ -146,7 +149,7 @@ async function convertBoard(step: Uint8Array, name: string, conversion: string):
 
 /** The revision's files, from the cache or from the converter. */
 async function convertRevision(candidate: Candidate, exported: Exported, config: BoardConfig, ctx: BoardContext): Promise<CompanionRevision> {
-	const zipName = `${posix.basename(config.file, '.kicad_pcb')}-${candidate.id}.step`;
+	const zipName = `${posix.basename(candidate.file, '.kicad_pcb')}-${candidate.id}.step`;
 	const step = gunzipSync(readFileSync(exported.step));
 	const made = await convertBoard(step, zipName, ctx.conversion);
 	// Named for the revision inside the zip; two revisions can share a STEP file, and so a conversion.
@@ -191,7 +194,7 @@ export async function buildBoard(key: string, config: BoardConfig, ctx: BoardCon
 	let lastStep = '';
 	for (const candidate of all) {
 		try {
-			const exported = exportRevision({ upstream: ctx.upstream, file: config.file, commit: candidate.sha, id: candidate.id, text: candidate.text, fixups: config.fixups ?? {} }, ctx.kicad, ctx.cache);
+			const exported = exportRevision({ upstream: ctx.upstream, file: candidate.file, commit: candidate.sha, id: candidate.id, text: candidate.text, fixups: config.fixups ?? {} }, ctx.kicad, ctx.cache);
 			if (exported.stepHash === lastStep) continue; // nothing in 3D changed
 			lastStep = exported.stepHash;
 			changed.push({ candidate, exported });
