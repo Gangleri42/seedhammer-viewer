@@ -652,5 +652,118 @@
 				]
 			}
 		]
+	},
+	"study": {
+		"title": "Study",
+		"folder": "study",
+		"materials": [
+			{
+				"appearance": "Stahl - satiniert",
+				"kind": "metal",
+				"roughness": 0.26,
+				"parts": [
+					"belt_spring_left",
+					"belt_spring_right",
+					"clamp_rod_M4",
+					"iso4032_m3",
+					"iso7089_m3",
+					"iso7092_m3",
+					"jaw_spring",
+					"x_rod_back",
+					"x_rod_front",
+					"y_rod_left",
+					"y_rod_right"
+				]
+			},
+			{
+				"appearance": "Stahl 10.9 / 12.9, Schwarz",
+				"kind": "metal",
+				"roughness": 0.37,
+				"parts": [
+					"iso10642_m3x20",
+					"iso10642_m3x25",
+					"iso10642_m3x30",
+					"iso10642_m3x5",
+					"iso4762_m3x10",
+					"iso4762_m3x16",
+					"iso4762_m3x20",
+					"iso4762_m3x25",
+					"iso4762_m3x30",
+					"iso4762_m3x8",
+					"iso4762_m4x25",
+					"iso7380_m3x30"
+				]
+			},
+			{
+				"appearance": "Aluminium - satiniert",
+				"kind": "metal",
+				"roughness": 0.26,
+				"parts": [
+					"motor_plate_left",
+					"motor_plate_right"
+				]
+			},
+			{
+				"appearance": "Aluminium - eloxiert, glänzend (Grau)",
+				"kind": "metal",
+				"roughness": 0.12,
+				"parts": [
+					"idler",
+					"pulley"
+				]
+			},
+			{
+				"appearance": "Messing - poliert",
+				"kind": "metal",
+				"roughness": 0.08,
+				"parts": [
+					"clamp_lever_hub"
+				]
+			},
+			{
+				"appearance": "Edelstahl - gebürstet, gerade, lang",
+				"kind": "metal",
+				"roughness": 0.55,
+				"parts": [
+					"plate"
+				]
+			},
+			{
+				"appearance": "Plastic - translucent matte (grey)",
+				"kind": "glass",
+				"roughness": 0.4,
+				"opacity": 0.55,
+				"parts": [
+					"Frame",
+					"dock_frame"
+				]
+			},
+			{
+				"appearance": "(black cover glass)",
+				"kind": "glass",
+				"roughness": 0.0,
+				"parts": [
+					"cover_glass"
+				]
+			},
+			{
+				"appearance": "Nickel - polished",
+				"kind": "metal",
+				"roughness": 0.08,
+				"parts": [
+					"magnet",
+					"magnet_2",
+					"magnet_3"
+				]
+			},
+			{
+				"appearance": "Chrome - black",
+				"kind": "metal",
+				"roughness": 0.0,
+				"parts": [
+					"screw"
+				]
+			}
+		]
 	}
 }
