@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           submodules: true
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
       # stepstr's tools with stepstr's packages, and no install scripts: nothing from the dependency tree runs here.
@@ -41,7 +41,7 @@ jobs:
           npx tsx pipeline/mirror-nostr.ts ../site $UNLESS_SERVED
           if [ -f ../site/index.html ]; then echo deploy=true; else echo deploy=false; fi >> "$GITHUB_OUTPUT"
       - if: steps.mirror.outputs.deploy == 'true'
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: site
 
